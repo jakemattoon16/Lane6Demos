@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Is Your Business Exit-Ready?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080C12;
+      --surface: #0F1620;
+      --card: #141E2E;
+      --border: #1E2D45;
+      --accent: #0DC3BE;
+      --accent-dark: #09A09C;
+      --accent-glow: rgba(13, 195, 190, 0.15);
+      --text: #F0F4F8;
+      --muted: #7A8FA8;
+      --muted2: #4A5E78;
+      --red: #F05252;
+      --yellow: #F59E0B;
+      --green: #10B981;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px 16px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    /* SCREENS */
+    .screen { display: none; }
+    .screen.active { display: block; animation: fadeUp 0.35s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* INTRO */
+    .intro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(13,195,190,0.3);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 24px;
+    }
+    .intro-badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+    .intro-title {
+      font-size: clamp(26px, 6vw, 38px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .intro-title span { color: var(--accent); }
+
+    .intro-sub {
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px;
+    }
+
+    /* BUTTONS */
+    .btn-primary {
+      display: block;
+      width: 100%;
+      padding: 17px 24px;
+      background: var(--accent);
+      color: #000;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      letter-spacing: -0.01em;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(13,195,190,0.25); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .btn-ghost {
+      display: block;
+      width: 100%;
+      padding: 15px 24px;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.2s, border-color 0.2s;
+      margin-top: 12px;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--muted2); }
+
+    /* PROGRESS */
+    .progress-bar-wrap {
+      background: var(--surface);
+      border-radius: 100px;
+      height: 4px;
+      margin-bottom: 32px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 100px;
+      transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .progress-label span:first-child { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .progress-label span:last-child { font-size: 12px; color: var(--accent); font-weight: 600; }
+
+    /* QUESTION CARD */
+    .q-number {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .q-text {
+      font-size: clamp(18px, 4.5vw, 22px);
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+    }
+
+    .answer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .answer-btn {
+      width: 100%;
+      padding: 16px 18px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.5;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .answer-btn:hover { border-color: var(--accent); background: rgba(13,195,190,0.06); }
+    .answer-btn.selected { border-color: var(--accent); background: rgba(13,195,190,0.1); }
+    .answer-btn.selected .answer-dot { background: var(--accent); border-color: var(--accent); }
+    .answer-btn.selected .answer-dot::after { display: block; }
+
+    .answer-dot {
+      flex-shrink: 0;
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--muted2);
+      margin-top: 1px;
+      position: relative;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .answer-dot::after {
+      content: '';
+      display: none;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #000;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    /* LEAD FORM */
+    .form-title {
+      font-size: clamp(20px, 5vw, 26px);
+      font-weight: 800;
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+    .form-sub {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .form-group label { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 13px 15px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    .form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A8FA8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; cursor: pointer; }
+    .form-select option { background: #141E2E; }
+    .form-input::placeholder { color: var(--muted2); }
+    .form-input:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(13,195,190,0.12); }
+
+    .form-privacy {
+      font-size: 11px;
+      color: var(--muted2);
+      line-height: 1.6;
+      text-align: center;
+      margin-top: 14px;
+    }
+
+    /* RESULTS */
+    .result-tier {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .tier-not-ready { background: rgba(240,82,82,0.12); color: var(--red); border: 1px solid rgba(240,82,82,0.25); }
+    .tier-getting-there { background: rgba(245,158,11,0.12); color: var(--yellow); border: 1px solid rgba(245,158,11,0.25); }
+    .tier-exit-ready { background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid rgba(16,185,129,0.25); }
+
+    .result-score-ring {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+
+    .score-circle {
+      flex-shrink: 0;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 3px solid var(--border);
+      position: relative;
+    }
+    .score-circle.not-ready { border-color: var(--red); }
+    .score-circle.getting-there { border-color: var(--yellow); }
+    .score-circle.exit-ready { border-color: var(--green); }
+    .score-num { font-size: 26px; font-weight: 800; line-height: 1; }
+    .score-denom { font-size: 11px; color: var(--muted); font-weight: 500; }
+
+    .score-info .tier-label { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .score-info .tier-sub { font-size: 13px; color: var(--muted); }
+
+    .result-summary {
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 24px;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .breakdown-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .breakdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .breakdown-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .breakdown-item .q-label { color: var(--muted); flex: 1; }
+    .breakdown-item .pts { font-weight: 700; color: var(--accent); }
+
+    .cta-note {
+      font-size: 12px;
+      color: var(--muted2);
+      text-align: center;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 400px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- SCREEN: INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-badge">5-Question Quiz</div>
+    <h1 class="intro-title">Is your business<br><span>exit-ready?</span></h1>
+    <p class="intro-sub">Most business owners leave 20–40% of potential value on the table because they never planned for the exit. Find out where you stand in under 2 minutes.</p>
+    <div class="meta-row">
+      <div class="meta-item"><div class="meta-icon">⏱</div> 2 min</div>
+      <div class="meta-item"><div class="meta-icon">✓</div> 5 questions</div>
+      <div class="meta-item"><div class="meta-icon">🔒</div> Private</div>
+    </div>
+    <button class="btn-primary" onclick="startQuiz()">Start the Quiz →</button>
+  </div>
+
+  <!-- SCREEN: QUESTION -->
+  <div class="screen" id="screen-question">
+    <div class="progress-label">
+      <span id="q-label">Question 1 of 5</span>
+      <span id="q-pct">0%</span>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="q-number" id="q-number">Question 1</div>
+    <div class="q-text" id="q-text"></div>
+    <div class="answer-list" id="answer-list"></div>
+    <button class="btn-primary" id="btn-next" onclick="nextQuestion()" disabled>Continue →</button>
+  </div>
+
+  <!-- SCREEN: LEAD FORM -->
+  <div class="screen" id="screen-form">
+    <div class="form-title">You're one step away<br>from your results.</div>
+    <p class="form-sub">Enter your details and we'll reveal your exit-readiness score plus a personalized summary.</p>
+    <form id="lead-form" onsubmit="submitLead(event)">
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input class="form-input" type="text" name="firstName" placeholder="Jake" required>
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input class="form-input" type="text" name="lastName" placeholder="Mattoon" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input class="form-input" type="email" name="email" placeholder="jake@yourcompany.com" required>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input class="form-input" type="tel" name="phone" placeholder="(555) 000-0000" required>
+      </div>
+      <div class="form-group">
+        <label>Estimated Investable Assets</label>
+        <select class="form-select" name="assets" required>
+          <option value="" disabled selected>Select a range</option>
+          <option value="under-100k">Under $100,000</option>
+          <option value="100k-250k">$100,000 – $250,000</option>
+          <option value="250k-500k">$250,000 – $500,000</option>
+          <option value="500k-1m">$500,000 – $1,000,000</option>
+          <option value="1m-2.5m">$1,000,000 – $2,500,000</option>
+          <option value="2.5m-plus">$2,500,000+</option>
+        </select>
+      </div>
+      <button class="btn-primary" type="submit">See My Results →</button>
+      <p class="form-privacy">🔒 Your information is never sold or shared. We'll only use it to follow up on your results.</p>
+    </form>
+  </div>
+
+  <!-- SCREEN: RESULTS -->
+  <div class="screen" id="screen-results">
+    <div id="result-tier-badge"></div>
+    <div class="result-score-ring">
+      <div class="score-circle" id="result-circle">
+        <span class="score-num" id="result-score-num">0</span>
+        <span class="score-denom">/ 15</span>
+      </div>
+      <div class="score-info">
+        <div class="tier-label" id="result-tier-label"></div>
+        <div class="tier-sub" id="result-tier-sub"></div>
+      </div>
+    </div>
+    <div class="result-summary" id="result-summary"></div>
+    <div class="breakdown-title">Your Answers</div>
+    <div class="breakdown-list" id="breakdown-list"></div>
+    <button class="btn-primary" onclick="window.location.href='#talk'">Talk to an Advisor →</button>
+    <p class="cta-note">No obligation. A 15-minute call can be worth hundreds of thousands of dollars at exit.</p>
+  </div>
+
+</div>
+<script>
+  const questions = [
+    {
+      text: "Do you have a written exit plan with a target timeline?",
+      answers: [
+        { text: "No — I haven't really thought about it yet.", score: 1 },
+        { text: "I have some ideas in my head, but nothing documented.", score: 2 },
+        { text: "Yes — I have a documented plan with a clear timeline.", score: 3 }
+      ]
+    },
+    {
+      text: "Are your personal finances clearly separated from your business finances?",
+      answers: [
+        { text: "They're largely mixed together — hard to tell them apart.", score: 1 },
+        { text: "Somewhat separated, but there's still meaningful overlap.", score: 2 },
+        { text: "Completely separated with clean records on both sides.", score: 3 }
+      ]
+    },
+    {
+      text: "Do you know your business's current market valuation?",
+      answers: [
+        { text: "No — I have no idea what it would sell for today.", score: 1 },
+        { text: "I have a rough guess based on revenue or profit.", score: 2 },
+        { text: "Yes — I've had a formal valuation done by a professional.", score: 3 }
+      ]
+    },
+    {
+      text: "Do you have a tax strategy specifically designed for when you sell?",
+      answers: [
+        { text: "No — I haven't thought about the tax side of a sale.", score: 1 },
+        { text: "I know taxes will be significant, but haven't planned for them.", score: 2 },
+        { text: "I've discussed it with a CPA but don't have a formal strategy.", score: 2 },
+        { text: "Yes — I'm actively working with a tax professional on a sale strategy.", score: 3 }
+      ]
+    },
+    {
+      text: "Do you have a financial advisor actively managing your personal wealth?",
+      answers: [
+        { text: "No — I handle my personal finances on my own.", score: 1 },
+        { text: "I have an advisor, but we don't meet or talk regularly.", score: 2 },
+        { text: "Yes — I have a dedicated advisor and an active financial plan.", score: 3 }
+      ]
+    }
+  ];
+
+  const tiers = [
+    {
+      min: 5, max: 8,
+      label: "Not Ready",
+      sub: "Significant gaps to address",
+      badge: "tier-not-ready",
+      circleClass: "not-ready",
+      color: "#F05252",
+      summary: "Your business needs significant preparation before it can be sold at maximum value. Most business owners in this position leave 30–40% of potential exit value on the table without proper planning. The good news is there's time to change that — and with the right advisor, the process is faster than most expect."
+    },
+    {
+      min: 9, max: 12,
+      label: "Getting There",
+      sub: "Critical gaps remain",
+      badge: "tier-getting-there",
+      circleClass: "getting-there",
+      color: "#F59E0B",
+      summary: "You've started thinking about your exit, but there are critical gaps that could cost you significantly when it comes time to sell. A structured exit strategy with professional support can help you close those gaps, maximize your payout, and minimize your tax bill before you ever take an offer."
+    },
+    {
+      min: 13, max: 15,
+      label: "Exit-Ready",
+      sub: "Strong foundation in place",
+      badge: "tier-exit-ready",
+      circleClass: "exit-ready",
+      color: "#10B981",
+      summary: "You're in strong shape for a business exit — you've done the foundational work that most owners skip entirely. Now is the time to refine your strategy, optimize remaining details, and make sure your personal wealth plan is ready to handle the liquidity event when it arrives."
+    }
+  ];
+
+  const qLabels = ["Exit Plan", "Personal Finance Separation", "Business Valuation", "Tax Strategy", "Financial Advisor"];
+
+  let currentQ = 0;
+  let totalScore = 0;
+  let selectedScores = [];
+  let selectedTexts = [];
+  let leadData = null;
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function startQuiz() {
+    currentQ = 0;
+    totalScore = 0;
+    selectedScores = [];
+    selectedTexts = [];
+    renderQuestion();
+    show('screen-question');
+  }
+
+  function renderQuestion() {
+    const q = questions[currentQ];
+    const pct = Math.round((currentQ / questions.length) * 100);
+    document.getElementById('q-label').textContent = `Question ${currentQ + 1} of ${questions.length}`;
+    document.getElementById('q-pct').textContent = pct + '%';
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('q-number').textContent = `Question ${currentQ + 1}`;
+    document.getElementById('q-text').textContent = q.text;
+
+    const list = document.getElementById('answer-list');
+    list.innerHTML = '';
+    q.answers.forEach((a, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'answer-btn';
+      btn.dataset.score = a.score;
+      btn.dataset.text = a.text;
+      btn.innerHTML = `<span class="answer-dot"></span><span>${a.text}</span>`;
+      btn.onclick = () => selectAnswer(btn, a.score, a.text);
+      list.appendChild(btn);
+    });
+
+    document.getElementById('btn-next').disabled = true;
+    document.getElementById('btn-next').textContent = currentQ < questions.length - 1 ? 'Continue →' : 'See My Results →';
+  }
+
+  function selectAnswer(btn, score, text) {
+    document.querySelectorAll('.answer-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    btn._score = score;
+    btn._text = text;
+    document.getElementById('btn-next').disabled = false;
+    document.getElementById('btn-next')._pendingScore = score;
+    document.getElementById('btn-next')._pendingText = text;
+  }
+
+  function nextQuestion() {
+    const btn = document.getElementById('btn-next');
+    if (btn.disabled) return;
+    selectedScores.push(btn._pendingScore);
+    selectedTexts.push(btn._pendingText);
+    totalScore += btn._pendingScore;
+    currentQ++;
+    if (currentQ < questions.length) {
+      renderQuestion();
+    } else {
+      show('screen-form');
+    }
+  }
+
+  function submitLead(e) {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    leadData = {
+      firstName: fd.get('firstName'),
+      lastName: fd.get('lastName'),
+      email: fd.get('email'),
+      phone: fd.get('phone'),
+      assets: fd.get('assets'),
+      quizScore: totalScore,
+      maxScore: 15,
+      tool: 'exit-ready-quiz',
+      timestamp: new Date().toISOString()
+    };
+    console.log('[Lead Capture — Exit-Ready Quiz]', leadData);
+    renderResults();
+    show('screen-results');
+  }
+
+  function renderResults() {
+    const tier = tiers.find(t => totalScore >= t.min && totalScore <= t.max) || tiers[2];
+
+    const badge = document.getElementById('result-tier-badge');
+    badge.innerHTML = `<div class="result-tier ${tier.badge}">${tier.label}</div>`;
+
+    const circle = document.getElementById('result-circle');
+    circle.className = `score-circle ${tier.circleClass}`;
+    document.getElementById('result-score-num').textContent = totalScore;
+    document.getElementById('result-score-num').style.color = tier.color;
+
+    document.getElementById('result-tier-label').textContent = tier.label;
+    document.getElementById('result-tier-label').style.color = tier.color;
+    document.getElementById('result-tier-sub').textContent = tier.sub;
+    document.getElementById('result-summary').textContent = tier.summary;
+
+    const bl = document.getElementById('breakdown-list');
+    bl.innerHTML = '';
+    selectedScores.forEach((score, i) => {
+      const dotColor = score === 1 ? '#F05252' : score === 2 ? '#F59E0B' : '#10B981';
+      bl.innerHTML += `
+        <div class="breakdown-item">
+          <div class="breakdown-dot" style="background:${dotColor}"></div>
+          <span class="q-label">${qLabels[i]}</span>
+          <span class="pts">${score}/3</span>
+        </div>`;
+    });
+  }
+</script>
+</body>
+</html>
